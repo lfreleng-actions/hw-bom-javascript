@@ -81,7 +81,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: lfreleng-actions/node-workflows/.github/workflows/bundle-check.yaml@90d2041833a109f7da3af4c154472cf0f025b0bf  # v0.15.0
+    uses: lfreleng-actions/node-workflows/.github/workflows/bundle-check.yaml@9d4f58519ac7e52018da335031dc50343f5883fb  # v0.16.0
     with:
       node_version: '24.x'
       build_script: build
