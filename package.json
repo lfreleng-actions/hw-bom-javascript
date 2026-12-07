@@ -51,7 +51,7 @@
     "shell-quote": "^1.11.0",
     "js-yaml": "^4.3.2",
     "deepmerge": "4.1.1",
-    "minimatch": "11.0.8",
+    "minimatch": "11.0.10",
     "glob": "14.0.6"
   },
   "devDependencies": {
