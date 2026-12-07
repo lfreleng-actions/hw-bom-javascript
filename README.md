@@ -124,6 +124,8 @@ The action provides the following outputs:
 - Runs on Linux-based GitHub Actions runners
 - Requires sudo access for lshw command
 - Cloud provider metadata service must be accessible
+- Runs on GitHub's `node24` runtime; CI also builds and tests it on
+  Node.js 26
 
 ## Error Handling
 

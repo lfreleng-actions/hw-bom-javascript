@@ -69,6 +69,38 @@ jobs:
       - name: Test and build
         run: npm run check-all
 
+  test-node-26:
+    name: Test hw-bom GitHub Action TypeScript on Node.js 26 🧪
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+          disable-sudo: true
+          allowed-endpoints: >
+            api.github.com:443
+            github.com:443
+            objects.githubusercontent.com:443
+            registry.npmjs.org:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node 26.x
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.x'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test and build
+        run: npm run check-all
+
   # GitHub runs this action straight from the repository, so dist/ has to
   # be committed. That makes it possible for the bundle to drift from src/,
   # and a reviewer reading the diff would see the sources change while the
