@@ -17,6 +17,7 @@ import {OTLPLogExporter} from '@opentelemetry/exporter-logs-otlp-http'
 import pino, {destination, multistream} from 'pino'
 import {LoggerProvider, SimpleLogRecordProcessor} from '@opentelemetry/sdk-logs'
 import {ValueType} from '@opentelemetry/api'
+import {parseOtlpHeaders} from './otlp-headers.js'
 
 // Cloud Instance Metadata Service (IMDS) endpoints. These are fixed,
 // provider-defined addresses rather than environment-specific configuration:
@@ -44,7 +45,7 @@ const otelExporterOTLPHeaders =
 
 const otlpExporter = new OTLPLogExporter({
   url: otelExporterOTLPEndpoint + '/v1/logs',
-  headers: {otelExporterOTLPHeaders}
+  headers: parseOtlpHeaders(otelExporterOTLPHeaders)
 })
 
 const loggerProvider = new LoggerProvider({

@@ -15,6 +15,7 @@ import {
   ATTR_SERVICE_VERSION
 } from '@opentelemetry/semantic-conventions'
 import {OTLPLogExporter} from '@opentelemetry/exporter-logs-otlp-http'
+import {parseOtlpHeaders} from './otlp-headers.js'
 
 const otelExporterOTLPEndpoint =
   core.getInput('otel_exporter_otlp_endpoint') ||
@@ -34,7 +35,7 @@ const sdk = new NodeSDK({
     new SimpleLogRecordProcessor({
       exporter: new OTLPLogExporter({
         url: otelExporterOTLPEndpoint + '/v1/logs',
-        headers: {otelExporterOTLPHeaders}
+        headers: parseOtlpHeaders(otelExporterOTLPHeaders)
       })
     }),
     new SimpleLogRecordProcessor({exporter: new ConsoleLogRecordExporter()})
