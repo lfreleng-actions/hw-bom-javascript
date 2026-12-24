@@ -46,3 +46,23 @@ updates:
       # Remove this once both projects support TypeScript 7.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 15
+    commit-message:
+      prefix: "Chore"
+    cooldown:
+      default-days: 7
+      # Our own organisation's hooks skip the cooldown, as our actions do.
+      # Dependabot names a hook by its repository URL, so the pattern
+      # needs the whole URL prefix: "lfreleng-actions/*" matches nothing.
+      exclude:
+        - "https://github.com/lfreleng-actions/*"
+    # One pull request for all hook updates.
+    groups:
+      pre-commit-hooks:
+        patterns:
+          - "*"
