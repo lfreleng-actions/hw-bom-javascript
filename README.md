@@ -42,7 +42,12 @@ You can configure the OpenTelemetry setup using the following inputs:
 
 - `otel_service_name`: The name of your service (default: 'hw-bom').
 - `otel_exporter_otlp_endpoint`: The OTLP endpoint URL (default: '<http://localhost:4317>').
-- `otel_exporter_otlp_headers`: Headers for the OTLP exporter (default: 'key:value').
+- `otel_exporter_otlp_headers`: Headers for the OTLP exporter, as a
+  comma-separated list of `key=value` pairs, e.g.
+  `x-api-key=abc123,x-tenant=42`. Values are percent-encoded (W3C Baggage
+  format), so `,`, `;`, `=` and spaces inside a value must be percent-encoded.
+  Optional; when the input is unset the exporter reads the
+  `OTEL_EXPORTER_OTLP_HEADERS` environment variable instead.
 
 ```yaml
 env:
@@ -52,10 +57,10 @@ env:
 
 You may set these inputs via GitHub Actions inputs or environment variables.
 
-CAVEAT: There seems to be an issue setting the otlp endpoint and headers via GitHub
- Actions inputs (in the node code) but at the time of writing they work as expected
- when set as ENV vars. I suspect this may have to do with the OpenTelemetry SDK
- for node being in "development" status for logging.
+You can set these through the action inputs or the matching environment
+variables. The action parses the `otel_exporter_otlp_headers` input into
+individual headers and percent-decodes it the same way the OpenTelemetry
+SDK decodes the `OTEL_EXPORTER_OTLP_HEADERS` environment variable.
 
 ## Usage
 
@@ -78,7 +83,7 @@ jobs:
         with:
           otel_service_name: 'your-service-name'
           otel_exporter_otlp_endpoint: 'http://your-otlp-endpoint:4317'
-          otel_exporter_otlp_headers: 'your-key:your-value'
+          otel_exporter_otlp_headers: 'your-key=your-value'
 
       - name: Display Hardware Information
         run: |
