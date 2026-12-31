@@ -15,15 +15,12 @@ import {
   ATTR_SERVICE_VERSION
 } from '@opentelemetry/semantic-conventions'
 import {OTLPLogExporter} from '@opentelemetry/exporter-logs-otlp-http'
+import {inputHeaders} from './otlp-headers.js'
 
 const otelExporterOTLPEndpoint =
   core.getInput('otel_exporter_otlp_endpoint') ||
   process.env.OTEL_EXPORTER_OTLP_ENDPOINT ||
   'http://localhost:4317'
-const otelExporterOTLPHeaders =
-  core.getInput('otel_exporter_otlp_headers') ||
-  process.env.OTEL_EXPORTER_OTLP_HEADERS ||
-  'key:value'
 const sdk = new NodeSDK({
   resource: resourceFromAttributes({
     [ATTR_SERVICE_NAME]:
@@ -34,7 +31,7 @@ const sdk = new NodeSDK({
     new SimpleLogRecordProcessor({
       exporter: new OTLPLogExporter({
         url: otelExporterOTLPEndpoint + '/v1/logs',
-        headers: {otelExporterOTLPHeaders}
+        headers: inputHeaders()
       })
     }),
     new SimpleLogRecordProcessor({exporter: new ConsoleLogRecordExporter()})
