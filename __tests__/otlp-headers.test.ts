@@ -1,8 +1,20 @@
-// SPDX-FileCopyrightText: 2025 2025 The Linux Foundation
+// SPDX-FileCopyrightText: 2026 The Linux Foundation
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import {parseOtlpHeaders, inputHeaders} from '../src/otlp-headers.js'
+import {jest} from '@jest/globals'
+
+const mockWarning = jest.fn<(message: string) => void>()
+jest.unstable_mockModule('@actions/core', () => ({
+  getInput: (name: string) => process.env[`INPUT_${name.toUpperCase()}`] ?? '',
+  warning: mockWarning
+}))
+
+const {parseOtlpHeaders, inputHeaders} = await import('../src/otlp-headers.js')
+
+beforeEach(() => {
+  mockWarning.mockClear()
+})
 
 describe('parseOtlpHeaders', () => {
   it('parses a comma-separated key=value list into a record', () => {
@@ -51,6 +63,36 @@ describe('parseOtlpHeaders', () => {
       parseOtlpHeaders('Authorization: Basic RFVNTQ==')
     ).not.toThrow()
     expect(parseOtlpHeaders('Authorization: Basic RFVNTQ==')).toEqual({})
+  })
+
+  it('drops an entry with an invalid header value', () => {
+    // %0A decodes to a newline, which is not legal in a header value.
+    expect(parseOtlpHeaders('x-bad=a%0Ab,x-good=1')).toEqual({'x-good': '1'})
+    expect(mockWarning.mock.calls).toEqual([
+      [
+        'Ignoring an invalid otel_exporter_otlp_headers entry (ERR_INVALID_CHAR)'
+      ]
+    ])
+  })
+
+  it('does not print any part of a malformed entry in the warning', () => {
+    parseOtlpHeaders('Authorization: Basic RFVNTQ==')
+    expect(mockWarning.mock.calls).toEqual([
+      [
+        'Ignoring an invalid otel_exporter_otlp_headers entry (ERR_INVALID_HTTP_TOKEN)'
+      ]
+    ])
+  })
+
+  // The encoding rules documented in README.md.
+  it.each([
+    ['= and spaces need no encoding', 'k=a=b c', {k: 'a=b c'}],
+    ['a literal % is written as %25', 'k=100%25', {k: '100%'}],
+    ['an unencoded % drops the entry', 'k=100%', {}],
+    ['an encoded , and ; are kept', 'k=a%2Cb%3Bc', {k: 'a,b;c'}],
+    ['an unencoded ; truncates the value', 'k=a;b', {k: 'a'}]
+  ])('%s', (_rule, raw, expected) => {
+    expect(parseOtlpHeaders(raw)).toEqual(expected)
   })
 })
 

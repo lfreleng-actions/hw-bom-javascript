@@ -44,10 +44,12 @@ You can configure the OpenTelemetry setup using the following inputs:
 - `otel_exporter_otlp_endpoint`: The OTLP endpoint URL (default: '<http://localhost:4317>').
 - `otel_exporter_otlp_headers`: Headers for the OTLP exporter, as a
   comma-separated list of `key=value` pairs, e.g.
-  `x-api-key=abc123,x-tenant=42`. Values are percent-encoded (W3C Baggage
-  format), so `,`, `;`, `=` and spaces inside a value must be percent-encoded.
-  Optional; when the input is unset the exporter reads the
-  `OTEL_EXPORTER_OTLP_HEADERS` environment variable instead.
+  `x-api-key=abc123,x-tenant=42`. The action percent-decodes each value (W3C
+  Baggage format), so write a literal `,` as `%2C`, `;` as `%3B` and `%` as
+  `%25`. An unencoded `;` truncates the value, and an unencoded `%` can drop
+  the header. `=` and spaces inside a value need no encoding. Optional; the
+  exporter also reads the `OTEL_EXPORTER_OTLP_HEADERS` environment variable and
+  merges the two. If both set the same header, the input wins.
 
 ```yaml
 env:

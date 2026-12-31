@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025 2025 The Linux Foundation
+// SPDX-FileCopyrightText: 2026 The Linux Foundation
 //
 // SPDX-License-Identifier: Apache-2.0
 
@@ -22,7 +22,9 @@ import {parseKeyPairsIntoRecord} from '@opentelemetry/core'
  * Any entry whose decoded name or value is not a legal HTTP header is dropped
  * with a warning. Passing an invalid header name to the exporter would make
  * Node throw `ERR_INVALID_HTTP_TOKEN` when the request is built, aborting the
- * whole log export rather than skipping the one bad entry.
+ * whole log export rather than skipping the one bad entry. The warning gives
+ * only the error code: a malformed entry can carry part of a credential in its
+ * name, and GitHub is unlikely to mask a secret that has been truncated.
  */
 export function parseOtlpHeaders(raw: string): Record<string, string> {
   const headers: Record<string, string> = {}
@@ -31,8 +33,11 @@ export function parseOtlpHeaders(raw: string): Record<string, string> {
       validateHeaderName(name)
       validateHeaderValue(name, value)
       headers[name] = value
-    } catch {
-      core.warning(`Ignoring invalid otel_exporter_otlp_headers entry: ${name}`)
+    } catch (error) {
+      const {code} = error as NodeJS.ErrnoException
+      core.warning(
+        `Ignoring an invalid otel_exporter_otlp_headers entry (${code})`
+      )
     }
   }
   return headers
